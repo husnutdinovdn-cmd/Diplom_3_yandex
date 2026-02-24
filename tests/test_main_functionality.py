@@ -1,14 +1,11 @@
-"""Проверка основной функциональности: Конструктор, Лента заказов, модальное окно, счётчик ингредиента."""
 import time
 import allure
-import pytest
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
 
 from pages.main_page import MainPage
 from pages.order_feed_page import OrderFeedPage
-from config import BASE_URL
 
 
 @allure.feature("UI: Основная функциональность")
