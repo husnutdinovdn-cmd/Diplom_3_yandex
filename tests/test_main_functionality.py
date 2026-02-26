@@ -1,8 +1,6 @@
-import time
 import allure
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
 
 from pages.main_page import MainPage
 from pages.order_feed_page import OrderFeedPage
@@ -10,7 +8,6 @@ from pages.order_feed_page import OrderFeedPage
 
 @allure.feature("UI: Основная функциональность")
 class TestConstructorNavigation:
-    """Переход по клику на «Конструктор» и «Лента заказов»."""
 
     @allure.title("Переход по клику на «Конструктор»")
     def test_click_constructor(self, driver, base_url):
@@ -30,16 +27,12 @@ class TestConstructorNavigation:
             WebDriverWait(driver, 15).until(EC.url_contains("/feed"))
         feed = OrderFeedPage(driver, base_url)
         with allure.step("Проверить, что открылась лента заказов (счётчики или заголовок)"):
-            try:
-                feed.wait_visible(feed.TOTAL_DONE_SECTION, timeout=15)
-                assert "Выполнено" in feed.get_all_counters_text()
-            except TimeoutException:
-                assert driver.current_url.rstrip("/").endswith("/feed"), "Должна открыться страница ленты заказов (/feed)"
+            feed.wait_visible(feed.TOTAL_DONE_SECTION, timeout=15)
+            assert "Выполнено" in feed.get_all_counters_text()
 
 
 @allure.feature("UI: Ингредиент — модальное окно")
 class TestIngredientModal:
-    """Клик по ингредиенту: всплывающее окно и закрытие по крестику."""
 
     @allure.title("При клике на ингредиент появляется всплывающее окно с деталями")
     def test_ingredient_modal_opens(self, driver, base_url):
@@ -57,13 +50,11 @@ class TestIngredientModal:
         assert main.is_modal_visible(), "Сначала должно открыться модальное окно"
         main.close_modal()
         with allure.step("Проверить, что модальное окно исчезло"):
-            time.sleep(0.5)
-            assert not main.is_modal_visible(), "После клика по крестику модальное окно должно закрыться"
+            main.wait_modal_invisible()
 
 
 @allure.feature("UI: Счётчик ингредиента")
 class TestIngredientCounter:
-    """При добавлении ингредиента в заказ счётчик этого ингредиента увеличивается."""
 
     @allure.title("При добавлении ингредиента в заказ счётчик ингредиента увеличивается")
     def test_ingredient_counter_increases(self, driver, base_url):
@@ -71,7 +62,9 @@ class TestIngredientCounter:
         main.open_constructor()
         before = main.get_ingredient_counter_value(1)
         main.drag_ingredient_to_constructor(1)
-        time.sleep(1.5)
-        after = main.get_ingredient_counter_value(1)
+        def counter_updated(d):
+            v = main.get_ingredient_counter_value(1)
+            return v if (v > before or v == 1) else None
+        after = WebDriverWait(driver, 10).until(counter_updated)
         with allure.step("Счётчик должен увеличиться после добавления в конструктор"):
             assert after > before or after == 1, f"Ожидалось увеличение счётчика (было {before}, стало {after})"

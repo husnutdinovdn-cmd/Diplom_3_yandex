@@ -1,11 +1,13 @@
-"""Фикстуры pytest: драйвер для Chrome и Firefox, Allure."""
 import os
+import time
 import pytest
+import requests
 from selenium import webdriver
 
 from config import BASE_URL, DEFAULT_WAIT
 
-# В средах без дисплея (CI, песочница) задайте HEADLESS=1
+API_BASE = f"{BASE_URL.rstrip('/')}/api"
+
 HEADLESS = os.environ.get("HEADLESS", "").strip().lower() in ("1", "true", "yes")
 
 
@@ -17,7 +19,6 @@ def _chrome_driver():
     options.add_argument("--disable-gpu")
     if HEADLESS:
         options.add_argument("--headless=new")
-    # Selenium 4.6+ подставляет драйвер сам (Selenium Manager)
     driver = webdriver.Chrome(options=options)
     driver.implicitly_wait(DEFAULT_WAIT)
     if not HEADLESS:
@@ -40,7 +41,6 @@ def _firefox_driver():
 
 @pytest.fixture(params=["chrome", "firefox"], ids=["Chrome", "Firefox"])
 def driver(request):
-    """Драйвер Selenium: по одному прогону для Chrome и для Firefox."""
     browser = request.param
     if browser == "chrome":
         d = _chrome_driver()
@@ -53,3 +53,14 @@ def driver(request):
 @pytest.fixture
 def base_url():
     return BASE_URL
+
+
+@pytest.fixture
+def registered_user():
+    ts = int(time.time() * 1000)
+    email = f"ui_{ts}@test.example.com"
+    password = "Pass123"
+    name = f"User_{ts}"
+    resp = requests.post(f"{API_BASE}/auth/register", json={"email": email, "password": password, "name": name})
+    resp.raise_for_status()
+    yield {"email": email, "password": password, "name": name}

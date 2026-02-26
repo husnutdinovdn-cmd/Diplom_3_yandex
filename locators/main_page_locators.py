@@ -36,3 +36,11 @@ class MainPageLocators:
         By.XPATH,
         "//div[contains(@class,'BurgerConstructor')] | //section[contains(@class,'constructor')]",
     )
+    PLACE_ORDER_BUTTON = (
+        By.XPATH,
+        "//button[contains(text(),'Оформить заказ') or contains(text(),'оформить')]",
+    )
+    ORDER_NUMBER_IN_MODAL = (
+        By.XPATH,
+        "//div[contains(@class,'Modal')]//*[contains(@class,'order') or contains(@class,'number')]//*[contains(@class,'digits') or contains(@class,'text')] | //div[contains(@class,'Modal')]//p[contains(@class,'digits')] | //div[contains(@class,'Modal')]//*[contains(text(),'№') or contains(text(),'номер')]/following-sibling::*",
+    )
